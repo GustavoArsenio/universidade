@@ -1,52 +1,39 @@
-# Disponibilizado também em: https://github.com/GustavoArsenio/universidade/tree/main/sistemas_distribuidos/Scokets
-# Author : Gustavo Arsenio de Sousa
-# Data : 26/09/2021
+"""Cliente UI para protocolo de socket local.
 
-import socket
-import logging
-from user_interface import Interface
+Limitações: não autentica servidor e só funciona em localhost.
+"""
 
-print('Constantes')
-logging.basicConfig(
-    level=logging.DEBUG,
-    format='%(asctime)s - %(levelname)s [%(module)s:%(lineno)s] : %(message)s'
-)
+import sys
+from pathlib import Path
 
-TCP_IP = '127.0.0.1'
-TCP_PORT = 9998
-BUFFER_SIZE = 4096 * 1024
+# Resolve raiz do projeto a partir deste arquivo, sem depender de PYTHONPATH.
+# Estrutura: client/src/main.py -> sobe 4 níveis até a raiz (universidade/)
+_PROJECT_ROOT = str(Path(__file__).resolve().parents[4])
+if _PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, _PROJECT_ROOT)
 
-MODE = '__runtime__'
+from sistemas_distribuidos.Sockets.client.src.user_interface import Interface  # noqa: E402
 
 
-print(' Abrindo Socket')
-s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-s.connect((TCP_IP, TCP_PORT))
+def run_client():
+    """Conecta ao servidor e executa UI interativa."""
+    from sistemas_distribuidos.Sockets.protocol import DEFAULT_HOST, DEFAULT_PORT
+    import socket
 
-print(' ** Inicializando processos ')
+    print(f"Conectando a {DEFAULT_HOST}:{DEFAULT_PORT}...")
+    try:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.connect((DEFAULT_HOST, DEFAULT_PORT))
+    except OSError as exc:
+        print(f"Erro ao conectar: {exc}")
+        sys.exit(1)
 
-if MODE == '__runtime__':
-    UI = Interface(socket=s,BUFFER_SIZE=BUFFER_SIZE)
-    print('running UI')
-    UI.run_UI()
-
-if MODE == '__test__':
-    operacoes = [
-                    { 'method': 'add'    , 'data': {'nome':'Teste','cpf':'111.111.111/11','endereco':' Rua de Teste'} },
-                    { 'method': 'read'   , 'data': 'Teste' },
-                    { 'method': 'remove' , 'data': 'Teste' }
-    ]
-
-
-
-    print(" Iniciando testes ")
-    for position,MESSAGE in enumerate(operacoes):
-        print(f' ( {position} / {len(operacoes)} ) {MESSAGE}')
-        s.send(str(MESSAGE).encode('utf-8'))
-        data = s.recv(BUFFER_SIZE)
-
-        print(f"""\n\n\t >>>>> ( {position} / {len(operacoes)} ) {MESSAGE} = {data.decode('utf-8')} \n\n""")
+    ui = Interface(sock)
+    try:
+        ui.run_ui()
+    finally:
+        sock.close()
 
 
-s.close()
-print(f"*** Fim ***")
+if __name__ == "__main__":
+    run_client()

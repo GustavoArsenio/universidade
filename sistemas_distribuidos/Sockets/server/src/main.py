@@ -1,81 +1,130 @@
-# Disponibilizado também em: https://github.com/GustavoArsenio/universidade/tree/main/sistemas_distribuidos/Sockets
-# Author : Gustavo Arsenio de Sousa
-# Data : 26/09/2021
+"""Servidor socket sequencial para operações CRUD de clientes.
 
-import os 
-import socket
+Limitações: bind loopback não autentica processos locais e este protocolo
+não é serviço para exposição remota.
+"""
+
 import logging
-import time
-import ast
+import sys
+from pathlib import Path
 
-from data_manipulation.data_manipulator import Gerenciador_clientes,Cliente
+import socket
 
-logging.basicConfig(
-    level=logging.DEBUG,
-    format='%(asctime)s - %(levelname)s [%(module)s:%(lineno)s] : %(message)s'
+# Resolve raiz do projeto a partir deste arquivo, sem depender de PYTHONPATH.
+# Estrutura: server/src/main.py -> sobe 4 níveis até a raiz (universidade/)
+_PROJECT_ROOT = str(Path(__file__).resolve().parents[4])
+if _PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, _PROJECT_ROOT)
+
+from sistemas_distribuidos.Sockets.protocol import (  # noqa: E402
+    DEFAULT_HOST,
+    DEFAULT_PORT,
+    make_response,
+    receive_message,
+    send_message,
+    validate_request,
+)
+from sistemas_distribuidos.Sockets.server.src.data_manipulation.data_manipulator import (  # noqa: E402
+    Cliente,
+    Gerenciador_clientes,
 )
 
-logger = logging.getLogger()
+# Imports acima precisam vir depois de adicionar a raiz para suportar execução direta.
 
-# ====================== #
-# Construindo constantes #
-# ====================== #
+logger = logging.getLogger(__name__)
 
-logger.info('Inicializando Constantes Conexão de Socket')
-TCP_IP = '127.0.0.1'
-TCP_PORT = 9998
-BUFFER_SIZE = 4096 * 1024
 
-COUNTER_WAIT = 0
+def serve_connection(conn: socket.socket, manager: "Gerenciador_clientes") -> None:
+    """Processa uma conexão até EOF ou erro de protocolo.
 
-LOCAL_PATH = os.path.dirname(os.path.realpath(__file__))
-DATA_PATH  = f'{os.path.dirname(LOCAL_PATH)}/data'
+    Handler limpo: fecha em finally e não propaga exceções ao chamador.
+    """
+    try:
+        while True:
+            request = receive_message(conn)
+            if request is None:
+                break  # EOF limpo
 
-# =========================== #
-# Abrindo Conexão com Sockets #
-# =========================== #
-logger.info('Inicializando Conexão de Socket')
-s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-s.bind((TCP_IP, TCP_PORT))
-logger.info('Finalizando configuração de Conexão de Socket')
+            valid, error_msg = validate_request(request)
+            if not valid:
+                response = make_response(ok=False, message="Requisição inválida")
+                send_message(conn, response)
+                continue
 
-# ================================= #
-# Inicializando serviço de controle #
-# ================================= #
+            method = request["method"]
+            data = request["data"]
 
-logger.info('Levantando meta dados e configurando Processamento ')
-gerenciador = Gerenciador_clientes(path_info=DATA_PATH)
-gerenciador.load_meta_dados()
+            try:
+                if method == "add":
+                    cliente = Cliente(**data)
+                    manager.add_cliente(cliente)
+                    response = make_response(ok=True, message="Cliente adicionado")
 
-logger.info('Aguardando Mensagens ')
-s.listen(1)
-conn, addr = s.accept()
-while True:
-    data = conn.recv(BUFFER_SIZE).decode('utf-8')
-    if not data: break
-    logger.info(f' Recebendo informação: {data}')
-    request = ast.literal_eval(data)
-    
-    OPERACAO      = request['method']
-    OPERACAO_INFO = request['data']
+                elif method == "remove":
+                    manager.remove_cliente(data)
+                    response = make_response(ok=True, message="Cliente removido")
 
-    RESPONSE = 'requisicao finalizada'
+                elif method == "read":
+                    cliente = manager.clientes_dict.get(data)
+                    if cliente:
+                        # Retorna apenas nome, cpf, endereco; exclui path
+                        client_data = {
+                            "nome": cliente.nome,
+                            "cpf": cliente.cpf,
+                            "endereco": cliente.endereco,
+                        }
+                        response = make_response(
+                            ok=True, message="Cliente encontrado", data=client_data
+                        )
+                    else:
+                        response = make_response(ok=False, message="Cliente não encontrado")
 
-    if   OPERACAO == 'add':
-        gerenciador.add_cliente( Cliente(**OPERACAO_INFO) )
-    elif OPERACAO == 'remove':
-        gerenciador.remove_cliente(OPERACAO_INFO)
-    elif OPERACAO == 'read':
-        if gerenciador.clientes_dict.get(OPERACAO_INFO,False) :
-            RESPONSE = str(gerenciador.clientes_dict[OPERACAO_INFO].json_format())
-        else:
-            RESPONSE = 'Cliente não encontrado'
+                send_message(conn, response)
 
-    logger.debug(f' Clientes:  { [ f" {item}: {value}" for item,value in gerenciador.clientes_dict.items()]}')
-    logger.info (f' Response:  {RESPONSE}')
-    conn.send(RESPONSE.encode('utf-8'))
+            except Exception:
+                # Handler genérico sem expor stack trace ou dados
+                response = make_response(ok=False, message="Erro interno ao processar")
+                send_message(conn, response)
 
-# ========================== #
-# Fechando conxeão de Socket #
-# ========================== #
-conn.close()
+    except ValueError:
+        logger.warning("Erro de protocolo na conexão; encerrando")
+    except OSError:
+        logger.debug("Conexão encerrada pelo cliente")
+    finally:
+        conn.close()
+
+
+def run_server(
+    port: int = DEFAULT_PORT,
+    data_path: str | None = None,
+) -> None:
+    """Inicializa servidor e aceita uma conexão sequencial."""
+    if data_path is None:
+        local_path = Path(__file__).parent.parent
+        data_path = str(local_path / "data")
+
+    logger.info("Inicializando servidor em %s:%d", DEFAULT_HOST, port)
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind((DEFAULT_HOST, port))
+        s.listen(1)
+        logger.info("Aguardando conexão...")
+
+        conn, addr = s.accept()
+        logger.info("Conexão aceita de %s", addr)
+
+        try:
+            # Carrega dados apenas aqui, dentro do entry point real.
+            manager = Gerenciador_clientes(path_info=data_path)
+            manager.load_meta_dados()
+            serve_connection(conn, manager)
+        finally:
+            conn.close()
+
+
+if __name__ == "__main__":
+    logging.basicConfig(
+        level=logging.DEBUG,
+        format="%(asctime)s - %(levelname)s [%(module)s:%(lineno)s] : %(message)s",
+    )
+    run_server()
