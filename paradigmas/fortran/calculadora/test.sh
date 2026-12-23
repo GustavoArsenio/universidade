@@ -25,19 +25,6 @@ gfortran "$SOURCE_FILE" -o "$COMPILED" || {
     exit 1
 }
 
-# Run nine operation cases with input generated only in temp dir
-INPUT_FILE="$TEMP_DIR/input.txt"
-
-for op in 1 2 3 4 5 6 7 8 9; do
-    echo "Operacao: $op"
-
-    # Generate input file inside temp directory (original case: op, 2 3, 0)
-    printf '%s\n' "$op" '2 3' '0' > "$INPUT_FILE" || exit 1
-
-    # Print label separately from stdin
-    printf '%s\n' 'Numeros:'
-
-    # Run compiled program with input from temp dir, propagate failure
-    "$COMPILED" < "$INPUT_FILE" || exit 1
-    printf '\n\n\n'
-done
+# Run Python integration verifier with the temporary binary path
+python3 "$SCRIPT_DIR/test_calculadora.py" "$COMPILED"
+exit $?
