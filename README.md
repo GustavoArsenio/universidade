@@ -14,7 +14,17 @@ python3 -m compileall -q p1 tests orientacao_obj/revisao_prova
 bash -n paradigmas/fortran/calculadora/test.sh
 ```
 
-Os testes Python cobrem impressão/soma de Ticket, ordem de impressão VIP e hierarquia Animal, inclusive execução de demo por subprocesso. Ruff cobre os dois exemplos nomeados e compileall cobre esses diretórios. A integração Fortran tem workflow dedicado; localmente `gfortran` continua ausente e a execução Fortran depende do CI. Outros exercícios, arquivos compactados e Prolog seguem sem gates; não há type checker configurado.
+Os testes Python cobrem impressão/soma de Ticket, ordem de impressão VIP e hierarquia Animal, inclusive execução de demo por subprocesso. Ruff cobre os dois exemplos nomeados e compileall cobre esses diretórios. A integração Fortran tem workflow dedicado; localmente `gfortran` continua ausente e a execução Fortran depende do CI. Outros exercícios e arquivos compactados seguem sem gates; os três exercícios Prolog cobertos abaixo têm runner e workflow próprios. Não há type checker configurado.
+
+## Prolog — exercícios testados por integração
+
+O runner `paradigmas/prolog/tests/test_exercises.py` inicia um processo SWI-Prolog separado para cada caso e executa nove integrações: Ex6 (`leia`/`han` verdadeiros; `marcelo`/`juliana` falsos), Ex7 (`marcos` verdadeiro; `juliana` falso) e Ex8 (`juliana` verdadeiro; `marcelo` falso por ausência de viagem; `marcos` falso como controle). Cada caso exige saída do processo com código zero e marcador de sucesso explícito, de modo que erro de carga, sintaxe, predicado desconhecido ou execução não é contado como resultado falso esperado.
+
+```bash
+python3 paradigmas/prolog/tests/test_exercises.py
+```
+
+O workflow `.github/workflows/prolog-exercises.yml` instala `swi-prolog-nox` em Ubuntu 24.04 e executa esse comando. Localmente, o binário `swipl` não está disponível; a execução dos exercícios Prolog é validada pelo CI.
 
 ## Fortran Calculator — Testes de integração
 

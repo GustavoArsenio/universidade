@@ -16,7 +16,7 @@ viagem(juliana,eua).
 viagem(marcos,portugal).
 
 is_casado(Pessoa) :-
-    casado(Pessoa,_) |
+    casado(Pessoa,_) ;
     casado(_,Pessoa) .
 
 tem_filhos(Pessoa) :- 

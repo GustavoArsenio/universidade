@@ -16,7 +16,6 @@ viagem(juliana,eua).
 viagem(marcos,portugal).
 
 esta_viajando(Pessoa1,Pessoa2) :-
-    casado(Pessoa1,Pessoa2)|
-    casado(Pessoa2,Pessoa1),
+    (casado(Pessoa1,Pessoa2) ; casado(Pessoa2,Pessoa1)),
     viagem(Pessoa1,Local),
     viagem(Pessoa2,Local).
