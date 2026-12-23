@@ -5,9 +5,11 @@
 > **Objective:** Full inventory, classification candidates, and minimum gate matrix per language.
 > **Constraint:** No modifications, no binary execution, no installs, no network access, no deletions.
 
+> **State note:** Section 1 records the historical snapshot taken before this inventory plan was committed. Current repository state is appended in §11 so the original inventory evidence remains distinguishable from later Git state.
+
 ---
 
-## 1. Repository State
+## 1. Repository State at Inventory Snapshot
 
 | Field | Value |
 |-------|-------|
@@ -241,4 +243,11 @@
 
 ---
 
-*End of PLAN.md — Inventory only, no implementation performed. The untracked `PLAN.md` is the sole post-inventory worktree change.*
+*At the inventory snapshot, this plan was the only untracked post-inventory worktree change.*
+
+## 11. Current Repository State (2026-12-23 follow-up)
+
+- Branch: `main`; HEAD: `1c7fbee630fd8570a37303ecd43553ca6f5a3807` (`docs: add university repository inventory plan`).
+- `PLAN.md` is tracked by Git. `git status -sb` reports `## main...origin/main` with a clean worktree; this compares local HEAD to the locally stored tracking ref and is not a fresh network check.
+- The original inventory baseline remains `cb20ae3d6b712b493498d9fadeb7998d59269b51`; do not read the historical state fields above as current HEAD.
+- No language gates have been run as part of this follow-up. The inventory and gate matrix remain proposals; next activity selects one Python exercise for a small regression/test baseline.
