@@ -1,9 +1,21 @@
-var NUMEBRS=new Array()
-NUMEBRS.push(01)
-NUMEBRS.push(10)
-NUMEBRS.push(02)
-NUMEBRS.push(20)
+/**
+ * Exercício 3: Retorna múltiplos de 10 de um array sem mutá-lo.
+ */
 
-// Verificando se eh divisivel por 10 e retornando apenas os pertencentes
-var PRINTAR_MULTIPLOS_DE_10 = value => ! (value % 10) && console.log(value)
-NUMEBRS.forEach(PRINTAR_MULTIPLOS_DE_10)
+/**
+ * Retorna os múltiplos de 10 do array informado, sem alterar o array original.
+ * @param {number[]} numeros - Array de números inteiros.
+ * @returns {number[]} Novo contendo apenas os múltiplos de 10.
+ */
+function multiplosDeDez(numeros) {
+  return numeros.filter((n) => n % 10 === 0);
+}
+
+// Demo via linha de comando
+if (require.main === module) {
+  const numeros = [1, 10, 2, 20, 35, 40];
+  const resultado = multiplosDeDez(numeros);
+  console.log("Múltiplos de 10:", resultado);
+}
+
+module.exports = { multiplosDeDez };
