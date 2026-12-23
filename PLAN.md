@@ -250,4 +250,10 @@
 - At the start of this follow-up, branch was `main`, HEAD was `1c7fbee630fd8570a37303ecd43553ca6f5a3807` (`docs: add university repository inventory plan`), and `git status -sb` reported a clean worktree with `## main...origin/main`.
 - `PLAN.md` was already tracked by Git. The tracking-ref comparison is not a fresh network check; a later documentation-only commit updated this snapshot section.
 - The original inventory baseline remains `cb20ae3d6b712b493498d9fadeb7998d59269b51`; do not read the historical state fields above as current HEAD.
-- No language gates have been run as part of this follow-up. The inventory and gate matrix remain proposals; next activity selects one Python exercise for a small regression/test baseline.
+- At the time of this state snapshot, no language gates had been run. The inventory and gate matrix remain proposals; the later UNI-A02 outcome is recorded below.
+
+## 12. Follow-up Outcomes — Python Sample and Generated Artifacts
+
+- UNI-A02 adds four `unittest` cases for `p1/ticket.py` and preserves its constructor/method names while making the VIP mixin cooperative. Coordinator validation passed 4/4, Ruff 0.15.10 and `compileall`; commit `d7a5aac`.
+- UNI-A03 documents those commands in this README and adds `.gitignore` patterns for Python bytecode/cache. `git check-ignore` confirmed new `p1/__pycache__` output is ignored. The six pre-existing tracked `.pyc` files remain tracked and untouched; this change does not remove history or artifacts.
+- These gates cover only `p1/ticket.py`. Other Python exercises, JavaScript, shell, Fortran, Prolog, PDFs, archives and the tracked ELF binary remain unvalidated or out of scope. Missing `gfortran`/SWI-Prolog remain toolchain blockers.
