@@ -1,0 +1,54 @@
+name: Python tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - name: Sparse checkout (non-cone)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tests/test_paridade.py
+            tests/test_serie.py
+            tests/test_revisao_prova.py
+            tests/test_ticket.py
+            tests/test_socket_data_manipulator.py
+            tests/test_socket_protocol.py
+            orientacao_obj/impar_par_GustavoArsenioDeSousa.py
+            orientacao_obj/serie.py
+            orientacao_obj/revisao_prova/__init__.py
+            orientacao_obj/revisao_prova/animal.py
+            orientacao_obj/revisao_prova/tipos_de_animais.py
+            orientacao_obj/revisao_prova/animais.py
+            p1/ticket.py
+            sistemas_distribuidos/Sockets/protocol.py
+            sistemas_distribuidos/Sockets/client/src/__init__.py
+            sistemas_distribuidos/Sockets/client/src/main.py
+            sistemas_distribuidos/Sockets/client/src/user_interface.py
+            sistemas_distribuidos/Sockets/server/src/__init__.py
+            sistemas_distribuidos/Sockets/server/src/main.py
+            sistemas_distribuidos/Sockets/server/src/data_manipulation/__init__.py
+            sistemas_distribuidos/Sockets/server/src/data_manipulation/data_manipulator.py
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run synthetic Python tests
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v

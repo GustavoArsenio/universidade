@@ -42,3 +42,13 @@ sh paradigmas/fortran/calculadora/test.sh
 ```
 
 O CI (`.github/workflows/fortran-calculator.yml`) instala `gfortran` no runner `ubuntu-24.04` e executa o harness completo a cada push, PR para `main` ou disparo manual.
+
+## CI — Testes Python sintéticos
+
+O workflow `.github/workflows/python-tests.yml` executa os testes Python sintéticos em push/PR para `main` e por disparo manual (`workflow_dispatch`). Utiliza checkout sparse não-cone com allowlist explícita, runner `ubuntu-24.04`, matriz Python 3.10/3.12, permissão `contents: read` e `persist-credentials: false`.
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
+```
+
+**Escopo:** este workflow cobre **apenas testes Python sintéticos** (unidade pura, sem dependências externas, sem serviço ou conexão de rede; os testes de protocolo usam `socket.socketpair()` local para o transporte sintético, sem dados de produção). Não executa código Fortran, Prolog, notebooks, nem acessa câmera ou hardware. A cobertura é limitada aos módulos listados na allowlist do checkout sparse.
