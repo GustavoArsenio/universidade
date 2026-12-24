@@ -4,13 +4,15 @@ class Serie():
         self.sinopse = sinopse
         self.categoria = categoria
         self.data_lancamento = data_lancamento
-        self.__avaliacoes__ = [0]
+        self.__avaliacoes__ = []
         self.plataformas = []
     
     def add_avaliacao(self,nota):
         self.__avaliacoes__.append(nota)
     
     def get_avaliacao(self):
+        if not self.__avaliacoes__:
+            return 0
         return sum(self.__avaliacoes__) / len(self.__avaliacoes__)
     
     def add_plataformas(self,nome):
