@@ -1,3 +1,7 @@
+from __future__ import annotations
+
+from abc import abstractmethod
+
 from orientacao_obj.revisao_prova.animal import Animal
 
 
@@ -13,6 +17,9 @@ class Mamifero(Animal):
     def __init__(self, nome: str, velocidade: int | float) -> None:
         super().__init__(nome)
         self.velocidade = velocidade
+
+    @abstractmethod
+    def falar(self) -> None: ...
 
     def correr(self) -> None:
         print(f' *** Mamifero {self.nome} está correndo *** ')

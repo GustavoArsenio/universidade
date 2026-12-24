@@ -2,6 +2,14 @@
 
 from __future__ import annotations
 
+from typing import Protocol, cast
+
+
+class _ImprimeValorBase(Protocol):
+    """Contrato mínimo exigido do método base cooperativo."""
+
+    def imprimeValor(self) -> None: ...
+
 
 class ImprimivelVIPMixin:
     """Mixin que adiciona prefixo de categoria VIP à impressão.
@@ -13,7 +21,7 @@ class ImprimivelVIPMixin:
     def imprimeValor(self) -> None:
         """Imprime a categoria VIP e delega ao método base via super()."""
         print('Categoria: VIP')
-        super().imprimeValor()
+        cast('_ImprimeValorBase', super()).imprimeValor()
 
 
 class Ticket:

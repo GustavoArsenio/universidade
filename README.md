@@ -14,7 +14,27 @@ python3 -m compileall -q p1 tests orientacao_obj/revisao_prova
 bash -n paradigmas/fortran/calculadora/test.sh
 ```
 
-Os testes Python cobrem impressão/soma de Ticket, ordem de impressão VIP e hierarquia Animal, inclusive execução de demo por subprocesso. Ruff cobre os dois exemplos nomeados e compileall cobre esses diretórios. A integração Fortran tem workflow dedicado; localmente `gfortran` continua ausente e a execução Fortran depende do CI. Outros exercícios e arquivos compactados seguem sem gates; os três exercícios Prolog cobertos abaixo têm runner e workflow próprios. Não há type checker configurado.
+Os testes Python cobrem impressão/soma de Ticket, ordem de impressão VIP e hierarquia Animal, inclusive execução de demo por subprocesso. Ruff cobre os dois exemplos nomeados e compileall cobre esses diretórios. A integração Fortran tem workflow dedicado; localmente `gfortran` continua ausente e a execução Fortran depende do CI. Outros exercícios e arquivos compactados seguem sem gates; os três exercícios Prolog cobertos abaixo têm runner e workflow próprios.
+
+## Verificação de tipos com mypy
+
+A checagem estática é executada pelo `mypy` em modo estrito (`strict = true`), alvo Python 3.10, cobrindo somente os quatro módulos de produção listados abaixo. A configuração reside em `mypy.ini` na raiz do repositório.
+
+**Módulos cobertos:**
+
+- `p1/ticket.py`
+- `orientacao_obj/revisao_prova/animal.py`
+- `orientacao_obj/revisao_prova/tipos_de_animais.py`
+- `orientacao_obj/revisao_prova/animais.py`
+
+**Comando local:**
+
+```bash
+pip install mypy==2.5.0
+python3 -m mypy --config-file mypy.ini
+```
+
+**Limite de cobertura:** a checagem abrange apenas os quatro módulos acima. Testes, scripts auxiliares, outros pacotes e o restante do repositório não são verificados pelo mypy. O mypy valida anotações e consistência estática; ele **não** testa comportamento em runtime nem substitui a suíte de testes unitários. O pin `mypy==2.5.0` fixa a versão do verificador mas não controla dependências transitivas instaladas pelo pip.
 
 ## Prolog — exercícios testados por integração
 

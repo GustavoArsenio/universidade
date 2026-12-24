@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from orientacao_obj.revisao_prova.tipos_de_animais import Mamifero, Ave
 
 
