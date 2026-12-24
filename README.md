@@ -2,6 +2,20 @@
 
 Este repositório preserva exercícios e materiais acadêmicos do curso de Engenharia. As pastas e arquivos existentes continuam separados por disciplina; inventário e gates atuais estão registrados em [`PLAN.md`](PLAN.md).
 
+## Mapa do repositório
+
+| Diretório | Área | Linguagem e módulo/execução | Execução ou teste | Limite de cobertura |
+|---|---|---|---|---|
+| `p1/` | Exercício de tickets | Python: `p1/ticket.py` | `python3 -m unittest discover -s tests -v` | Testes cobrem impressão/soma de Ticket e ordem de impressão VIP; não validam todos os comportamentos do exercício. |
+| `orientacao_obj/` | Orientação a objetos | Python: `orientacao_obj/revisao_prova/animais.py`; `orientacao_obj/serie.py`; `orientacao_obj/impar_par_GustavoArsenioDeSousa.py` | `python3 -m unittest discover -s tests -v`; demonstração de animais: `python3 -m orientacao_obj.revisao_prova.animais` | Testes cobrem a hierarquia Animal e série; demais exercícios não têm gates gerais. |
+| `sistemas_distribuidos/` | Calculadora cliente-servidor e sockets | Python: `sistemas_distribuidos/calculadora/cliente.py`, `servidor.py`; `sistemas_distribuidos/Sockets/client/src/main.py`, `server/src/main.py` | Testes sintéticos: `python3 -m unittest discover -s tests -v` | Testes de sockets cobrem protocolo local e manipulação de dados sintéticos; não iniciam serviço nem cobrem a calculadora cliente-servidor. |
+| `paradigmas/fortran/calculadora/` | Calculadora | Fortran: `calculadora_seletiva.f90`; harness `test.sh` | `sh paradigmas/fortran/calculadora/test.sh` | Nove operações válidas; não cobre GUI, entradas inválidas ou `calculadora_simples.f90`. `gfortran` está ausente localmente. |
+| `paradigmas/prolog/` | Exercícios Prolog | Prolog: exercícios Ex6–Ex8; runner `paradigmas/prolog/tests/test_exercises.py` | `python3 paradigmas/prolog/tests/test_exercises.py` | Nove casos de integração dos três exercícios; `swipl` está ausente localmente. |
+| `paradigmas/prolog/lista 1 (David)/` | Exercícios JavaScript e Prolog | JavaScript: `Ex3.js`, `Ex4.js`, `Ex5.js`; Prolog: `Ex2.pl` | Sem comando de teste documentado | Sem gates documentados para estes arquivos. |
+| `empreendedorismo/` | Materiais acadêmicos | PDFs | Leitura dos documentos | Materiais, sem gates automatizados. |
+
+Os gates remotos de Fortran e Prolog descritos abaixo não foram repetidos nesta atividade; os comandos acima documentam como executá-los quando as ferramentas estão disponíveis.
+
 ## Exemplos Python com testes
 
 `p1/ticket.py` demonstra herança múltipla cooperativa: `VIP` combina um mixin de categoria com `Ticket`, preservando os métodos em português do exercício. `orientacao_obj/revisao_prova` demonstra hierarquia abstrata de animais, interfaces tipadas, sobrescrita e uso dos módulos como pacote.
